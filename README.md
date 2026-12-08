@@ -10,11 +10,37 @@ AeroTrack is a real-time Command & Control (C2), UAV telemetry simulation, geofe
 - **Operational Mode & Network Diagnostics:** Supports switching UAV modes (`PATROL`, `RECON`, `RELAY`) and running live DNS resolution and TCP socket checks (`DNS+TCP`) from the C2 panel.
 - **Live Log Terminal & Persistent Storage:** Provides real-time log level filtering (`ALL`, `INFO`, `WARN/ALERT`), keyword search, `.log` export, buffer clearing, and persistent host-mounted log writing (`./logs/aerotrack.log`).
 
-## Architecture
+## Architecture & Project Structure
 
-- **Backend (`backend/`):** Python and FastAPI service responsible for WebSocket telemetry broadcasts, command execution, Haversine geofence checks, TCP/DNS diagnostics, and file logging.
-- **Frontend (`frontend/`):** React + Vite + Leaflet single-page dashboard featuring a dark tactical UI, live sparkline trend switching (`İRTİFA` / `RSSI`), and log terminal controls.
-- **Containerization (`docker-compose.yml`):** Runs backend and frontend services together and bind-mounts `./logs:/app/logs` for persistent log inspection on the host.
+```text
+aerotrack-project/
+├── backend/
+│   ├── main.py           # FastAPI app, WebSocket telemetry, command handling, geofence & network diagnostics
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   └── App.jsx       # React C2 dashboard, Leaflet map, sparkline charts & log terminal
+│   ├── nginx.conf
+│   ├── Dockerfile
+│   └── package.json
+├── logs/                 # Host-mounted persistent log output (ignored by Git)
+└── docker-compose.yml    # Backend and frontend service orchestration
+```
+
+### System Components
+
+- **Backend (`backend/`):** Built with Python and FastAPI, handles real-time UAV telemetry simulation, WebSocket communication, command execution, Haversine-based geofence monitoring, battery management, DNS/TCP network diagnostics, and persistent file logging.
+
+- **Frontend (`frontend/`):** Built with React, Vite, and Leaflet, provides an interactive C2 dashboard featuring real-time UAV tracking, flight trails, telemetry visualizations, operational mode controls, network diagnostics, and a searchable live log terminal.
+
+- **Persistent Logging (`logs/`):** Stores application logs on the host machine through Docker volume binding, ensuring log files remain accessible even after containers are restarted or recreated.
+
+- **Containerization (`docker-compose.yml`):** Orchestrates the backend and frontend services using Docker Compose and configures persistent log storage through the `./logs:/app/logs` bind mount.
+
+### Communication Flow
+
+The backend generates UAV telemetry data and broadcasts updates through WebSockets. The React frontend receives these updates and dynamically refreshes the tactical map, telemetry indicators, and flight trails. User commands are sent to the backend for execution, while geofence events, battery alerts, and network diagnostic results are recorded in the live logging system.
 
 ## Quick Start (Docker Compose)
 
@@ -43,7 +69,3 @@ Get-Content .\logs\aerotrack.log -Tail 20
 ### 3. Check Git Status
 
 After creating the files, run the following command in the terminal to verify that the `logs/` directory is included in your `.gitignore` rules:
-
-```powershell
-git status
-```
