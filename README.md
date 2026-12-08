@@ -18,6 +18,8 @@ aerotrack-project/
 │   ├── main.py           # FastAPI app, WebSocket telemetry, command handling, geofence & network diagnostics
 │   ├── Dockerfile
 │   └── requirements.txt
+├── screenshot/
+    ├── dashboard.png
 ├── frontend/
 │   ├── src/
 │   │   └── App.jsx       # React C2 dashboard, Leaflet map, sparkline charts & log terminal
