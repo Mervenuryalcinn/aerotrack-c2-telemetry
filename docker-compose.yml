@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: aerotrack-backend
+    environment:
+      - AEROTRACK_LOG_DIR=/app/logs
+    volumes:
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+    networks:
+      - aerotrack-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: aerotrack-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - aerotrack-net
+    restart: unless-stopped
+
+networks:
+  aerotrack-net:
+    driver: bridge
